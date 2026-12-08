@@ -1,5 +1,5 @@
 {
-  "versao": "3.1.0",
-  "novidades": "Alerta de amarelo adiantado (com botão para corrigir), backup dos dados e aviso de versão nova.",
+  "versao": "3.1.1",
+  "novidades": "Login do SAJ agora fica no topo da tela, à direita (com um \"!\" vermelho quando você não está logado).",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }
