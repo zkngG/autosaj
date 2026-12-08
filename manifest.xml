@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AUTOMASAJ 3.000 · suplemento do Excel.
+     Antes de usar, troque TODAS as ocorrências de SEU-USUARIO pelo seu usuário do GitHub
+     (o endereço onde a pasta "AUTOMASAJ Excel" foi publicada no GitHub Pages). -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>3264db81-9953-43e1-8cb8-a28ed6cd33f4</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>AUTOMASAJ</ProviderName>
+  <DefaultLocale>pt-BR</DefaultLocale>
+  <DisplayName DefaultValue="AUTOMASAJ 3.000"/>
+  <Description DefaultValue="Abre a planilha no AUTOMASAJ, busca números novos no e-SAJ e marca o último em amarelo."/>
+  <IconUrl DefaultValue="https://SEU-USUARIO.github.io/automasaj/img/icone-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://SEU-USUARIO.github.io/automasaj/img/icone-64.png"/>
+  <SupportUrl DefaultValue="https://SEU-USUARIO.github.io/automasaj/taskpane.html"/>
+  <AppDomains>
+    <AppDomain>https://SEU-USUARIO.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.9">
+      <Set Name="ExcelApi" MinVersion="1.9"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://SEU-USUARIO.github.io/automasaj/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="AutomasajGrupo">
+                <Label resid="Grupo.Rotulo"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icone.16"/>
+                  <bt:Image size="32" resid="Icone.32"/>
+                  <bt:Image size="80" resid="Icone.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="AutomasajBotao">
+                  <Label resid="Botao.Rotulo"/>
+                  <Supertip>
+                    <Title resid="Botao.Rotulo"/>
+                    <Description resid="Botao.Dica"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icone.16"/>
+                    <bt:Image size="32" resid="Icone.32"/>
+                    <bt:Image size="80" resid="Icone.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>AutomasajPainel</TaskpaneId>
+                    <SourceLocation resid="Painel.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icone.16" DefaultValue="https://SEU-USUARIO.github.io/automasaj/img/icone-16.png"/>
+        <bt:Image id="Icone.32" DefaultValue="https://SEU-USUARIO.github.io/automasaj/img/icone-32.png"/>
+        <bt:Image id="Icone.80" DefaultValue="https://SEU-USUARIO.github.io/automasaj/img/icone-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Painel.Url" DefaultValue="https://SEU-USUARIO.github.io/automasaj/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Grupo.Rotulo" DefaultValue="AUTOMASAJ"/>
+        <bt:String id="Botao.Rotulo" DefaultValue="AUTOMASAJ"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Botao.Dica" DefaultValue="Abre o painel do AUTOMASAJ: manda a planilha para a ferramenta, busca números novos e marca o último em amarelo."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

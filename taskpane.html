@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="automasaj-suplemento" content="1">
+  <title>AUTOMASAJ 3.000</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <header>
+    <img src="img/logo.jpg" alt="" class="logo">
+    <div>
+      <h1>AUTOMASAJ <span>3.000</span></h1>
+      <p id="conexao" class="conexao">Procurando a extensão…</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="cartao" id="cartaoNovos">
+      <div class="cab">
+        <h2>Números novos</h2>
+        <span class="francesinha" id="francesinha" hidden>novos</span>
+      </div>
+      <p id="textoNovos" class="muted">A ferramenta confere o SAJ a cada 15 minutos.</p>
+      <button class="btn primario" id="btnAtualizar" disabled>Atualizar</button>
+      <p class="muted pequeno">Confere os números depois do último amarelo de cada aba, para quando eles acabam e pinta o novo último de amarelo.</p>
+    </section>
+
+    <section class="cartao">
+      <h2>Planilha</h2>
+      <p id="textoPlanilha" class="muted">Abre esta planilha na ferramenta, com as abas de cada local.</p>
+      <button class="btn" id="btnAbrir" disabled>Abrir no AUTOMASAJ</button>
+    </section>
+
+    <section class="cartao">
+      <h2>O que eu fiz na planilha</h2>
+      <ol id="registro" class="registro"><li class="muted">Nada ainda.</li></ol>
+    </section>
+
+    <section class="aviso-ext" id="semExtensao" hidden>
+      <img src="img/pidao.jpg" alt="" class="mascote">
+      <p>Não achei a extensão <b>AUTOMASAJ 3.000</b> neste navegador. Instale a extensão no Chrome/Brave e abra esta planilha pelo navegador (não pelo Excel do computador).</p>
+    </section>
+  </main>
+
+  <script src="taskpane.js"></script>
+</body>
+</html>
