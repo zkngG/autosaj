@@ -45,6 +45,8 @@ function registrar(texto) {
 }
 
 // ---------- leitura da planilha ----------
+// O Excel pode devolver a cor como código ("#FFFF00", "FFFF00") ou pelo nome ("yellow")
+const ehAmarelo = (cor) => ["#FFFF00", "FFFF00", "YELLOW"].includes(String(cor || "").trim().toUpperCase());
 const ehCodigoForo = (cc) => /^826\d{4}$/.test(String(cc).trim()); // coluna C = 8 26 OOOO (Justiça Estadual de SP)
 
 // Só os nomes das abas de local (rápido: olha 8 linhas do fim de cada aba)
@@ -109,7 +111,7 @@ async function lerPlanilha(nomes, aoLerAba) {
           }
           const linha = ini + i;
           if (!ultima) ultima = { linha, seq };
-          const pintada = props.value[i].some((x) => String(x?.format?.fill?.color || "").toUpperCase() === AMARELO);
+          const pintada = props.value[i].some((x) => ehAmarelo(x?.format?.fill?.color));
           if (pintada) { amarelo = { linha, seq }; break; }
           linhas.push({ linha, seq, temNome: String(f ?? "").trim() !== "" });
         }
@@ -166,6 +168,7 @@ async function atualizar() {
     $("textoPlanilha").textContent = `${abas.length} ${abas.length === 1 ? "local enviado" : "locais enviados"} para conferir.` +
       (semAmarelo.length ? ` Sem amarelo (começa do fim): ${semAmarelo.join(", ")}.` : "");
     registrar(`Enviei ${abas.length} ${abas.length === 1 ? "local marcado" : "locais marcados"} para conferir`);
+    for (const a of abas.filter((x) => !x.ultimoAmarelo)) registrar(`${a.aba}: não achei amarelo, comecei do fim (linha ${a.ultimaLinha.linha})`);
     checarCancelado();
     await pedir("abrir", { acao: "atualizar" });
   } catch (e) {
@@ -214,6 +217,9 @@ async function executarComandos() {
         } else if (cmd.tipo === "amarelo") {
           ws.getRange(`A${cmd.linha}:F${cmd.linha}`).format.fill.color = AMARELO;
           registrar(`${cmd.aba}: pintei a linha ${cmd.linha} de amarelo (último: ${cmd.numero})`);
+        } else if (cmd.tipo === "tirarAmarelo") {
+          ws.getRange(`A${cmd.linha}:F${cmd.linha}`).format.fill.clear();
+          registrar(`${cmd.aba}: tirei o amarelo adiantado da linha ${cmd.linha}`);
         } else if (cmd.tipo === "nome") {
           const f = ws.getRange(`F${cmd.linha}`);
           f.load("values");
@@ -239,7 +245,11 @@ async function executarComandos() {
 async function atualizarEstado() {
   if (!extensao) return;
   try {
-    const { novos = {}, verificadoEm, locais = [], conferindo = false } = await pedir("estado");
+    const { novos = {}, verificadoEm, locais = [], conferindo = false, alertas = [], versaoNova = null } = await pedir("estado");
+    $("alertaAmarelo").hidden = !alertas.length;
+    $("alertaAmarelo").textContent = alertas.length ? `Amarelo adiantado em ${alertas.join(", ")}. Abra a ferramenta (tela Coleta) e clique em "Recomeçar da linha…".` : "";
+    $("versaoNova").hidden = !versaoNova;
+    if (versaoNova) $("versaoNova").textContent = `Versão nova do AUTOSAJ (${versaoNova.versao}) disponível. Veja como atualizar na tela Coleta da ferramenta.`;
     varrendo = conferindo;
     mostrarCancelar();
     const el = $("locaisMarcados");

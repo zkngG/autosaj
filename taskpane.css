@@ -51,3 +51,5 @@ h2 { margin: 0 0 6px; font-size: 15.5px; }
 .ajuda .francesinha { font-size: 11px; padding: 1px 6px; }
 .aviso-ext ol { margin: 6px 0 10px; padding-left: 18px; display: grid; gap: 4px; }
 .aviso-ext .btn { height: 34px; color: var(--erro); border-color: #e3a29b; background: #fff; }
+.alerta { margin: 0 0 10px; padding: 8px 10px; border-radius: var(--raio); background: var(--erro-fundo); color: var(--erro); font-size: 13px; font-weight: 600; }
+.versao-nova { margin: 0; padding: 10px 12px; border-radius: var(--raio); background: #e6edf9; color: #1e4b8f; font-size: 13px; font-weight: 600; }
