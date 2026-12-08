@@ -13,8 +13,8 @@
   <DefaultLocale>pt-BR</DefaultLocale>
   <DisplayName DefaultValue="AUTOSAJ 3.000"/>
   <Description DefaultValue="Abre a planilha no AUTOSAJ, busca números novos no e-SAJ e marca o último em amarelo."/>
-  <IconUrl DefaultValue="https://zkngG.github.io/autosaj/img/icone-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://zkngG.github.io/autosaj/img/icone-64.png"/>
+  <IconUrl DefaultValue="https://zkngG.github.io/autosaj/icone-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://zkngG.github.io/autosaj/icone-64.png"/>
   <SupportUrl DefaultValue="https://zkngG.github.io/autosaj/taskpane.html"/>
   <AppDomains>
     <AppDomain>https://zkngG.github.io</AppDomain>
@@ -68,9 +68,9 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icone.16" DefaultValue="https://zkngG.github.io/autosaj/img/icone-16.png"/>
-        <bt:Image id="Icone.32" DefaultValue="https://zkngG.github.io/autosaj/img/icone-32.png"/>
-        <bt:Image id="Icone.80" DefaultValue="https://zkngG.github.io/autosaj/img/icone-80.png"/>
+        <bt:Image id="Icone.16" DefaultValue="https://zkngG.github.io/autosaj/icone-16.png"/>
+        <bt:Image id="Icone.32" DefaultValue="https://zkngG.github.io/autosaj/icone-32.png"/>
+        <bt:Image id="Icone.80" DefaultValue="https://zkngG.github.io/autosaj/icone-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Painel.Url" DefaultValue="https://zkngG.github.io/autosaj/taskpane.html"/>

@@ -10,7 +10,7 @@
 </head>
 <body>
   <header>
-    <img src="img/logo-app.png" alt="" class="logo">
+    <img src="logo-app.png" alt="" class="logo">
     <div>
       <h1>AUTOSAJ <span>3.000</span></h1>
       <p id="conexao" class="conexao">Procurando a extensão…</p>
@@ -21,15 +21,15 @@
   <section class="ajuda" id="ajuda" hidden>
     <h2>COMO USAR:</h2>
     <ol>
-      <li><b>Marque os locais</b> que quer acompanhar na ferramenta AUTOSAJ (tela Análise ou Coleta). Aqui embaixo aparece "Vai conferir: …".</li>
-      <li>Clique em <b>Atualizar</b>. A ferramenta abre sozinha e confere no SAJ os números depois do <b>último amarelo</b> de cada aba marcada, até eles acabarem.</li>
+      <li>Clique em <b>Carregar locais</b> (só na primeira vez ou quando criar uma aba nova). A ferramenta abre: <b>marque os locais</b> que quer acompanhar. Aqui aparece "Vai conferir: …".</li>
+      <li>Clique em <b>Atualizar</b>. Ele lê só as abas marcadas e a ferramenta confere no SAJ os números depois do <b>último amarelo</b> de cada uma, até eles acabarem.</li>
       <li>No fim, ela <b>pinta de amarelo</b> o novo último, <b>escreve o nome</b> dos APFs na coluna F (só se estiver vazia) e cria linhas novas se a aba acabar.</li>
       <li>Deixe este painel <b>aberto</b> para as marcações entrarem na planilha.</li>
       <li>Quer parar? Clique em <b>Cancelar</b>. O que já foi conferido fica salvo.</li>
       <li>Quer reconferir um trecho? Pinte de amarelo a linha de onde quer recomeçar e <b>tire o amarelo das linhas abaixo</b>.</li>
       <li>A cada 15 minutos a ferramenta olha se surgiram números novos: aparece a <span class="francesinha">novos</span> aqui e no ícone do beagle.</li>
     </ol>
-    <p class="muted pequeno">Abrir no AUTOSAJ: só manda a planilha para a ferramenta, sem conferir nada. Os APFs encontrados ficam na tela Análise.</p>
+    <p class="muted pequeno">Os APFs encontrados ficam na tela Análise da ferramenta.</p>
   </section>
 
   <main>
@@ -46,9 +46,9 @@
     </section>
 
     <section class="cartao">
-      <h2>Planilha</h2>
-      <p id="textoPlanilha" class="muted">Abre esta planilha na ferramenta, com as abas de cada local.</p>
-      <button class="btn" id="btnAbrir" disabled>Abrir no AUTOSAJ</button>
+      <h2>Locais</h2>
+      <p id="textoPlanilha" class="muted">Lê só os nomes das abas de cada local (rápido) para você marcar na ferramenta quais acompanhar.</p>
+      <button class="btn" id="btnAbrir" disabled>Carregar locais</button>
     </section>
 
     <section class="cartao">
@@ -57,8 +57,16 @@
     </section>
 
     <section class="aviso-ext" id="semExtensao" hidden>
-      <img src="img/pidao.jpg" alt="" class="mascote">
-      <p>Não achei a extensão <b>AUTOSAJ 3.000</b> neste navegador. Instale a extensão no Chrome/Brave e abra esta planilha pelo navegador (não pelo Excel do computador).</p>
+      <img src="pidao.jpg" alt="" class="mascote">
+      <div>
+        <p><b>Não achei a extensão AUTOSAJ 3.000 neste navegador.</b></p>
+        <ol>
+          <li>Confira em <b>brave://extensions</b> (ou chrome://extensions) se a <b>AUTOSAJ 3.000</b> está instalada e ligada.</li>
+          <li><b>Recarregue esta página do Excel (F5).</b> A extensão só entra em páginas abertas depois dela.</li>
+          <li>Use o Excel pelo navegador, não o Excel instalado no computador.</li>
+        </ol>
+        <button class="btn" id="btnTentarDeNovo" type="button">Tentar de novo</button>
+      </div>
     </section>
   </main>
 

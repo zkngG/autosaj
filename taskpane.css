@@ -49,3 +49,5 @@ h2 { margin: 0 0 6px; font-size: 15.5px; }
 .ajuda h2 { color: var(--acento-forte); letter-spacing: .02em; }
 .ajuda ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 7px; font-size: 13px; line-height: 1.5; }
 .ajuda .francesinha { font-size: 11px; padding: 1px 6px; }
+.aviso-ext ol { margin: 6px 0 10px; padding-left: 18px; display: grid; gap: 4px; }
+.aviso-ext .btn { height: 34px; color: var(--erro); border-color: #e3a29b; background: #fff; }

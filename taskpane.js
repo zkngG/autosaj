@@ -45,13 +45,42 @@ function registrar(texto) {
 }
 
 // ---------- leitura da planilha ----------
-async function lerPlanilha(aoLerAba) {
+const ehCodigoForo = (cc) => /^826\d{4}$/.test(String(cc).trim()); // coluna C = 8 26 OOOO (Justiça Estadual de SP)
+
+// Só os nomes das abas de local (rápido: olha 8 linhas do fim de cada aba)
+async function lerLocais() {
+  return Excel.run(async (ctx) => {
+    const planilhas = ctx.workbook.worksheets;
+    planilhas.load("items/name");
+    await ctx.sync();
+    const usados = planilhas.items.map((ws) => { const u = ws.getUsedRangeOrNullObject(true); u.load("rowIndex,rowCount"); return [ws, u]; });
+    await ctx.sync();
+    checarCancelado();
+    const fins = usados.filter(([, u]) => !u.isNullObject).map(([ws, u]) => {
+      const ultima = u.rowIndex + u.rowCount, ini = Math.max(u.rowIndex + 1, ultima - 7);
+      const r = ws.getRange(`A${ini}:C${ultima}`); r.load("values");
+      return [ws.name, r];
+    });
+    await ctx.sync();
+    const locais = [];
+    for (const [aba, r] of fins) {
+      const linha = [...r.values].reverse().find(([a, , cc]) => Number.isInteger(Number(a)) && Number(a) > 0 && ehCodigoForo(cc));
+      if (linha) locais.push({ aba, ano: Number(linha[1]), c: Number(linha[2]) });
+    }
+    return locais;
+  });
+}
+
+// Linhas a partir do último amarelo — só das abas pedidas (os locais marcados)
+async function lerPlanilha(nomes, aoLerAba) {
+  const quero = new Set(nomes);
   return Excel.run(async (ctx) => {
     const planilhas = ctx.workbook.worksheets;
     planilhas.load("items/name");
     await ctx.sync();
     const abas = [];
     for (const ws of planilhas.items) {
+      if (!quero.has(ws.name)) continue;
       checarCancelado();
       const usado = ws.getUsedRangeOrNullObject(true);
       usado.load("rowIndex,rowCount");
@@ -74,7 +103,7 @@ async function lerPlanilha(aoLerAba) {
           const seq = Number(a);
           if (!Number.isInteger(seq) || seq <= 0) continue;
           if (ehLocal === null) {
-            ehLocal = /^826\d{4}$/.test(String(cc).trim()); // coluna C = 8 26 OOOO (Justiça Estadual de SP)
+            ehLocal = ehCodigoForo(cc);
             if (!ehLocal) break;
             ano = Number(b); c = Number(cc);
           }
@@ -88,44 +117,63 @@ async function lerPlanilha(aoLerAba) {
       }
       if (!ehLocal || !ultima) continue;
       abas.push({ aba: ws.name, ano, c, ultimaLinha: ultima, ultimoAmarelo: amarelo, linhas: linhas.reverse() });
-      aoLerAba?.(ws.name, abas.length);
+      aoLerAba?.(ws.name, abas.length, quero.size);
     }
     return abas;
   });
 }
 
-async function enviarPlanilha() {
-  $("textoPlanilha").textContent = "Lendo as abas…";
-  const abas = await lerPlanilha((nome, n) => { $("textoPlanilha").textContent = `Lendo as abas… ${n} (${nome})`; });
-  checarCancelado();
-  const r = await pedir("planilha", { abas }, 20000);
-  const semAmarelo = abas.filter((a) => !a.ultimoAmarelo).map((a) => a.aba);
-  $("textoPlanilha").textContent = `${abas.length} ${abas.length === 1 ? "local enviado" : "locais enviados"} para a ferramenta.` +
-    (semAmarelo.length ? ` Sem amarelo (começa do fim): ${semAmarelo.join(", ")}.` : "");
-  registrar(`Enviei ${abas.length} ${abas.length === 1 ? "local" : "locais"} para o AUTOSAJ`);
-  return r;
+function travar(sim) {
+  ocupado = sim;
+  if (sim) cancelado = false;
+  mostrarCancelar();
+  $("btnAbrir").disabled = $("btnAtualizar").disabled = sim || !extensao;
 }
 
-async function acao(nome) {
+// Botão "Carregar locais": manda só os nomes das abas e abre a Análise para marcar
+async function carregarLocais() {
   if (ocupado) return;
-  ocupado = true;
-  cancelado = false;
-  mostrarCancelar();
-  $("btnAbrir").disabled = $("btnAtualizar").disabled = true;
+  travar(true);
   try {
-    await enviarPlanilha();
+    $("textoPlanilha").textContent = "Lendo os nomes das abas…";
+    const locais = await lerLocais();
     checarCancelado();
-    await pedir("abrir", { acao: nome });
+    await pedir("locais", { locais });
+    $("textoPlanilha").textContent = `${locais.length} locais carregados. Marque na ferramenta quais acompanhar.`;
+    registrar(`Carreguei ${locais.length} locais (só os nomes)`);
+    await pedir("abrir", { acao: "analise" });
+    atualizarEstado();
+  } catch (e) {
+    $("textoPlanilha").textContent = cancelado ? "Cancelado: nada foi enviado para a ferramenta." : `Não deu certo: ${e.message}`;
+  } finally { travar(false); }
+}
+
+// Botão "Atualizar": lê só os locais marcados e manda a ferramenta conferir
+async function atualizar() {
+  if (ocupado) return;
+  travar(true);
+  try {
+    const { locais = [] } = await pedir("estado");
+    if (!locais.length) {
+      $("textoPlanilha").textContent = "Nenhum local marcado. Clique em Carregar locais e marque na ferramenta quais acompanhar.";
+      return;
+    }
+    $("textoPlanilha").textContent = `Lendo ${locais.length} ${locais.length === 1 ? "local marcado" : "locais marcados"}…`;
+    const abas = await lerPlanilha(locais, (nome, n, total) => { $("textoPlanilha").textContent = `Lendo os locais marcados… ${n} de ${total} (${nome})`; });
+    checarCancelado();
+    await pedir("planilha", { abas }, 20000);
+    const semAmarelo = abas.filter((a) => !a.ultimoAmarelo).map((a) => a.aba);
+    $("textoPlanilha").textContent = `${abas.length} ${abas.length === 1 ? "local enviado" : "locais enviados"} para conferir.` +
+      (semAmarelo.length ? ` Sem amarelo (começa do fim): ${semAmarelo.join(", ")}.` : "");
+    registrar(`Enviei ${abas.length} ${abas.length === 1 ? "local marcado" : "locais marcados"} para conferir`);
+    checarCancelado();
+    await pedir("abrir", { acao: "atualizar" });
   } catch (e) {
     $("textoPlanilha").textContent = cancelado ? "Cancelado: nada foi enviado para a ferramenta." : `Não deu certo: ${e.message}`;
     if (cancelado) registrar("Cancelei a leitura e o envio da planilha");
-  } finally {
-    ocupado = false;
-    mostrarCancelar();
-    $("btnAbrir").disabled = $("btnAtualizar").disabled = !extensao;
-  }
+  } finally { travar(false); }
 }
-$("btnAbrir").addEventListener("click", () => acao("abrir"));
+$("btnAbrir").addEventListener("click", carregarLocais);
 $("btnAjuda").addEventListener("click", () => {
   const abrir = $("ajuda").hidden;
   $("ajuda").hidden = !abrir;
@@ -139,7 +187,7 @@ $("btnCancelar").addEventListener("click", async () => {
   } catch { /* extensão ocupada */ }
   setTimeout(() => { $("btnCancelar").disabled = false; atualizarEstado(); }, 1500);
 });
-$("btnAtualizar").addEventListener("click", () => acao("atualizar"));
+$("btnAtualizar").addEventListener("click", atualizar);
 
 // ---------- executar o que a extensão pediu ----------
 async function executarComandos() {
@@ -198,7 +246,7 @@ async function atualizarEstado() {
     el.classList.toggle("vazio", !locais.length);
     el.textContent = locais.length
       ? `Vai conferir: ${locais.join(", ")}`
-      : "Nenhum local marcado na ferramenta. Marque os locais na Análise ou na Coleta do AUTOSAJ antes de Atualizar.";
+      : "Nenhum local marcado. Clique em Carregar locais e marque na ferramenta quais acompanhar.";
     const comNovos = Object.keys(novos);
     $("francesinha").hidden = !comNovos.length;
     $("textoNovos").textContent = comNovos.length
@@ -208,21 +256,41 @@ async function atualizarEstado() {
 }
 
 // ---------- início ----------
-Office.onReady(async () => {
-  try {
-    const r = await pedir("ola", {}, 2500);
-    extensao = true;
-    $("conexao").textContent = `Conectado à extensão (v${r.versao})`;
-    $("conexao").classList.add("ok");
-  } catch {
-    $("conexao").textContent = "Extensão não encontrada";
-    $("semExtensao").hidden = false;
-  }
-  $("btnAbrir").disabled = $("btnAtualizar").disabled = !extensao;
-  if (!extensao) return;
+// A extensão avisa quando a ponte dela carrega nesta página (pode ser depois do painel abrir)
+window.addEventListener("message", (e) => {
+  if (e.data?.autosaj === "ponte-pronta" && !extensao) aoConectar(e.data.versao);
+});
+
+let iniciado = false;
+function aoConectar(versao) {
+  extensao = true;
+  $("conexao").textContent = `Conectado à extensão${versao ? ` (v${versao})` : ""}`;
+  $("conexao").classList.add("ok");
+  $("semExtensao").hidden = true;
+  $("btnAbrir").disabled = $("btnAtualizar").disabled = false;
+  if (iniciado) return;
+  iniciado = true;
   atualizarEstado();
   setInterval(atualizarEstado, 10000);
   window.addEventListener("focus", atualizarEstado);
   setInterval(executarComandos, 4000);
   executarComandos();
-});
+}
+
+// Procura a extensão algumas vezes antes de desistir
+async function procurarExtensao() {
+  if (extensao) return; // a extensão já avisou que está aqui
+  $("conexao").textContent = "Procurando a extensão…";
+  $("semExtensao").hidden = true;
+  for (let tentativa = 1; tentativa <= 6 && !extensao; tentativa++) {
+    try { const r = await pedir("ola", {}, 1500); aoConectar(r.versao); return; }
+    catch { /* tenta de novo */ }
+  }
+  if (!extensao) {
+    $("conexao").textContent = "Extensão não encontrada";
+    $("semExtensao").hidden = false;
+  }
+}
+$("btnTentarDeNovo").addEventListener("click", procurarExtensao);
+
+Office.onReady(() => procurarExtensao());

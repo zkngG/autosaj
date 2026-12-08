@@ -7,9 +7,9 @@ Quem faz: VOCÊ, uma vez só. Ele só instala o arquivo manifest.xml no Excel (p
 A) PUBLICAR NO GITHUB (você, uma vez)
 1. Crie uma conta em https://github.com (gratuita) e anote seu nome de usuário.
 2. Clique em "New repository". Nome: autosaj  ·  marque "Public"  ·  "Create repository".
-3. Na página do repositório: "uploading an existing file" → arraste TUDO que está dentro
-   desta pasta "AUTOSAJ Excel" (taskpane.html, taskpane.js, taskpane.css, manifest.xml
-   e a pasta img) → "Commit changes".
+3. Na página do repositório: "Add file" → "Upload files" → abra esta pasta "AUTOSAJ Excel",
+   selecione TODOS os arquivos (Ctrl+A) e arraste de uma vez (são 11 arquivos: os taskpane,
+   o manifest.xml, as 4 imagens icone-*.png, logo-app.png e pidao.jpg) → "Commit changes".
 4. Vá em Settings → Pages → em "Branch" escolha "main" e "/ (root)" → Save.
    Em 1 ou 2 minutos o endereço fica pronto: https://SEU-USUARIO.github.io/autosaj/taskpane.html
    (abra esse endereço no navegador para conferir: deve aparecer o painel do AUTOSAJ).
@@ -35,10 +35,12 @@ C) INSTALAR NO EXCEL DO NAVEGADOR (ele, uma vez)
    Obs.: se um dia o botão sumir (limpeza do navegador), é só repetir o passo 3.
 
 COMO USAR
-- Atualizar: confere os números depois do último AMARELO de cada aba, até eles acabarem.
+- Primeiro: botão AUTOSAJ → Carregar locais → marque os locais na ferramenta (tela Análise).
+- Atualizar: lê só os locais marcados e confere os números depois do último AMARELO de cada um, até eles acabarem.
   O novo último fica amarelo, o nome dos APFs vai para a coluna F (só se estiver vazia),
   e se a aba acabar antes, ele cria as linhas novas (como puxar a fórmula para baixo).
-- Abrir no AUTOSAJ: manda a planilha para a ferramenta sem conferir nada ainda.
+- Carregar locais: lê só os nomes das abas (rápido) e abre a ferramenta para marcar os locais.
+  Faça na primeira vez e quando criar uma aba nova.
 - A cada 15 minutos a extensão olha se surgiram números novos: aparece uma francesinha
   vermelha no ícone do beagle e no painel. Aí é só clicar em Atualizar.
 - Deixe o painel do AUTOSAJ aberto no Excel para as marcações (amarelo, nomes) entrarem.
