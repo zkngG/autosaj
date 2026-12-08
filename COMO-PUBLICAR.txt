@@ -1,4 +1,4 @@
-AUTOMASAJ 3.000 · SUPLEMENTO DO EXCEL (botão dentro do Excel do navegador)
+AUTOSAJ 3.000 · SUPLEMENTO DO EXCEL (botão dentro do Excel do navegador)
 ===========================================================================
 
 O suplemento precisa ficar num endereço https. Vamos usar o GitHub Pages (gratuito).
@@ -6,26 +6,31 @@ Quem faz: VOCÊ, uma vez só. Ele só instala o arquivo manifest.xml no Excel (p
 
 A) PUBLICAR NO GITHUB (você, uma vez)
 1. Crie uma conta em https://github.com (gratuita) e anote seu nome de usuário.
-2. Clique em "New repository". Nome: automasaj  ·  marque "Public"  ·  "Create repository".
+2. Clique em "New repository". Nome: autosaj  ·  marque "Public"  ·  "Create repository".
 3. Na página do repositório: "uploading an existing file" → arraste TUDO que está dentro
-   desta pasta "AUTOMASAJ Excel" (taskpane.html, taskpane.js, taskpane.css, manifest.xml
+   desta pasta "AUTOSAJ Excel" (taskpane.html, taskpane.js, taskpane.css, manifest.xml
    e a pasta img) → "Commit changes".
 4. Vá em Settings → Pages → em "Branch" escolha "main" e "/ (root)" → Save.
-   Em 1 ou 2 minutos o endereço fica pronto: https://SEU-USUARIO.github.io/automasaj/taskpane.html
-   (abra esse endereço no navegador para conferir: deve aparecer o painel do AUTOMASAJ).
+   Em 1 ou 2 minutos o endereço fica pronto: https://SEU-USUARIO.github.io/autosaj/taskpane.html
+   (abra esse endereço no navegador para conferir: deve aparecer o painel do AUTOSAJ).
 
 B) AJUSTAR O manifest.xml (você, uma vez)
    Troque SEU-USUARIO pelo seu usuário do GitHub no arquivo manifest.xml desta pasta.
    Jeito fácil (PowerShell, dentro desta pasta):
-     (Get-Content manifest.xml) -replace 'SEU-USUARIO','seuusuario' | Set-Content manifest.xml -Encoding utf8
+     $t = [IO.File]::ReadAllText("$PWD\manifest.xml"); [IO.File]::WriteAllText("$PWD\manifest.xml", $t.Replace('SEU-USUARIO','seuusuario'))
    Depois suba o manifest.xml atualizado para o GitHub também (repita o passo A3 só com ele).
 
 C) INSTALAR NO EXCEL DO NAVEGADOR (ele, uma vez)
-1. Instale a extensão AUTOMASAJ 3.000 no Chrome/Brave (ver LEIA-ME da extensão).
+1. Instale a extensão AUTOSAJ 3.000 no Chrome/Brave (ver LEIA-ME da extensão).
 2. Abra a planilha no Excel do navegador (excel.cloud.microsoft / OneDrive).
-3. Página Inicial → Suplementos (ou Inserir → Suplementos) → "Mais suplementos" /
-   "Meus suplementos" → "Carregar meu suplemento" → escolha o manifest.xml que você mandou.
-4. Aparece o botão "AUTOMASAJ" na faixa Página Inicial. Clique: abre o painel na lateral.
+3. Abra a janela de Suplementos por um destes caminhos:
+   - aba Início → botão "Suplementos" no canto direito (janela estreita: fica no "…" do fim da faixa);
+   - aba Inserir → "Suplementos";
+   - ou digite "Suplementos" na caixa de pesquisa no topo do Excel.
+   Na janela: "Meus Suplementos" → "Carregar Meu Suplemento" (canto superior direito)
+   → escolha o manifest.xml que você mandou.
+   Não aparece em lugar nenhum? A conta pode ser de empresa/órgão com suplementos bloqueados.
+4. Aparece o botão "AUTOSAJ" na aba Início. Clique: abre o painel na lateral.
    Se o painel disser "Conectado à extensão", está tudo certo.
    Obs.: se um dia o botão sumir (limpeza do navegador), é só repetir o passo 3.
 
@@ -33,8 +38,8 @@ COMO USAR
 - Atualizar: confere os números depois do último AMARELO de cada aba, até eles acabarem.
   O novo último fica amarelo, o nome dos APFs vai para a coluna F (só se estiver vazia),
   e se a aba acabar antes, ele cria as linhas novas (como puxar a fórmula para baixo).
-- Abrir no AUTOMASAJ: manda a planilha para a ferramenta sem conferir nada ainda.
+- Abrir no AUTOSAJ: manda a planilha para a ferramenta sem conferir nada ainda.
 - A cada 15 minutos a extensão olha se surgiram números novos: aparece uma francesinha
   vermelha no ícone do beagle e no painel. Aí é só clicar em Atualizar.
-- Deixe o painel do AUTOMASAJ aberto no Excel para as marcações (amarelo, nomes) entrarem.
+- Deixe o painel do AUTOSAJ aberto no Excel para as marcações (amarelo, nomes) entrarem.
   Se ele estiver fechado, as marcações ficam guardadas e entram quando ele abrir de novo.

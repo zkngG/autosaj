@@ -3,19 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="automasaj-suplemento" content="1">
-  <title>AUTOMASAJ 3.000</title>
+  <meta name="autosaj-suplemento" content="1">
+  <title>AUTOSAJ 3.000</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <link rel="stylesheet" href="taskpane.css">
 </head>
 <body>
   <header>
-    <img src="img/logo.jpg" alt="" class="logo">
+    <img src="img/logo-app.png" alt="" class="logo">
     <div>
-      <h1>AUTOMASAJ <span>3.000</span></h1>
+      <h1>AUTOSAJ <span>3.000</span></h1>
       <p id="conexao" class="conexao">Procurando a extensão…</p>
     </div>
+    <button class="btn-ajuda" id="btnAjuda" type="button" aria-expanded="false" aria-controls="ajuda" title="Como usar">!</button>
   </header>
+
+  <section class="ajuda" id="ajuda" hidden>
+    <h2>COMO USAR:</h2>
+    <ol>
+      <li><b>Marque os locais</b> que quer acompanhar na ferramenta AUTOSAJ (tela Análise ou Coleta). Aqui embaixo aparece "Vai conferir: …".</li>
+      <li>Clique em <b>Atualizar</b>. A ferramenta abre sozinha e confere no SAJ os números depois do <b>último amarelo</b> de cada aba marcada, até eles acabarem.</li>
+      <li>No fim, ela <b>pinta de amarelo</b> o novo último, <b>escreve o nome</b> dos APFs na coluna F (só se estiver vazia) e cria linhas novas se a aba acabar.</li>
+      <li>Deixe este painel <b>aberto</b> para as marcações entrarem na planilha.</li>
+      <li>Quer parar? Clique em <b>Cancelar</b>. O que já foi conferido fica salvo.</li>
+      <li>Quer reconferir um trecho? Pinte de amarelo a linha de onde quer recomeçar e <b>tire o amarelo das linhas abaixo</b>.</li>
+      <li>A cada 15 minutos a ferramenta olha se surgiram números novos: aparece a <span class="francesinha">novos</span> aqui e no ícone do beagle.</li>
+    </ol>
+    <p class="muted pequeno">Abrir no AUTOSAJ: só manda a planilha para a ferramenta, sem conferir nada. Os APFs encontrados ficam na tela Análise.</p>
+  </section>
 
   <main>
     <section class="cartao" id="cartaoNovos">
@@ -24,14 +39,16 @@
         <span class="francesinha" id="francesinha" hidden>novos</span>
       </div>
       <p id="textoNovos" class="muted">A ferramenta confere o SAJ a cada 15 minutos.</p>
+      <p id="locaisMarcados" class="locais-marcados"></p>
       <button class="btn primario" id="btnAtualizar" disabled>Atualizar</button>
+      <button class="btn perigo" id="btnCancelar" hidden>Cancelar</button>
       <p class="muted pequeno">Confere os números depois do último amarelo de cada aba, para quando eles acabam e pinta o novo último de amarelo.</p>
     </section>
 
     <section class="cartao">
       <h2>Planilha</h2>
       <p id="textoPlanilha" class="muted">Abre esta planilha na ferramenta, com as abas de cada local.</p>
-      <button class="btn" id="btnAbrir" disabled>Abrir no AUTOMASAJ</button>
+      <button class="btn" id="btnAbrir" disabled>Abrir no AUTOSAJ</button>
     </section>
 
     <section class="cartao">
@@ -41,7 +58,7 @@
 
     <section class="aviso-ext" id="semExtensao" hidden>
       <img src="img/pidao.jpg" alt="" class="mascote">
-      <p>Não achei a extensão <b>AUTOMASAJ 3.000</b> neste navegador. Instale a extensão no Chrome/Brave e abra esta planilha pelo navegador (não pelo Excel do computador).</p>
+      <p>Não achei a extensão <b>AUTOSAJ 3.000</b> neste navegador. Instale a extensão no Chrome/Brave e abra esta planilha pelo navegador (não pelo Excel do computador).</p>
     </section>
   </main>
 

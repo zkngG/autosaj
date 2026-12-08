@@ -8,7 +8,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; font: 14px/1.45 var(--fonte); color: var(--tinta); background: var(--chao); }
 header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #1b1d20; color: #fff; }
-.logo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #7fd6c4; }
+.logo { width: 42px; height: 42px; border-radius: 10px; }
 h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.01em; }
 h1 span { color: #7fd6c4; }
 .conexao { margin: 2px 0 0; font-size: 12px; color: #b8bdc3; }
@@ -26,6 +26,8 @@ h2 { margin: 0 0 6px; font-size: 15.5px; }
 .btn:hover:not(:disabled) { border-color: var(--acento); color: var(--acento-forte); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.perigo { margin-top: 8px; color: var(--erro); border-color: #e3a29b; }
+.btn.perigo:hover:not(:disabled) { background: var(--erro-fundo); border-color: var(--erro); color: var(--erro); }
 .btn.primario { background: var(--acento); border-color: var(--acento); color: #fff; }
 .btn.primario:hover:not(:disabled) { background: var(--acento-forte); color: #fff; }
 .francesinha { background: #e5484d; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
@@ -34,3 +36,16 @@ h2 { margin: 0 0 6px; font-size: 15.5px; }
 .aviso-ext { display: flex; gap: 10px; align-items: flex-start; background: var(--erro-fundo); color: var(--erro); border-radius: var(--raio); padding: 12px; font-size: 13px; }
 .aviso-ext p { margin: 0; }
 .mascote { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+.locais-marcados { margin: 0 0 10px; padding: 8px 10px; border-radius: var(--raio); background: var(--acento-claro); color: var(--acento-forte); font-size: 13px; font-weight: 600; }
+.locais-marcados.vazio { background: #fbefdc; color: #8a4d05; }
+.locais-marcados:empty { display: none; }
+.btn-ajuda {
+  margin-left: auto; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #7fd6c4; background: transparent;
+  color: #7fd6c4; font: 800 16px var(--fonte); cursor: pointer; flex: none; transition: background-color .15s, color .15s;
+}
+.btn-ajuda:hover, .btn-ajuda[aria-expanded="true"] { background: #7fd6c4; color: #1b1d20; }
+.btn-ajuda:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ajuda { margin: 12px 12px 0; padding: 14px 16px; background: var(--acento-claro); border: 1px solid #bfe0d8; border-radius: var(--raio); color: var(--tinta); }
+.ajuda h2 { color: var(--acento-forte); letter-spacing: .02em; }
+.ajuda ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 7px; font-size: 13px; line-height: 1.5; }
+.ajuda .francesinha { font-size: 11px; padding: 1px 6px; }

@@ -1,6 +1,6 @@
-// AUTOMASAJ 3.000 · suplemento do Excel (painel lateral)
+// AUTOSAJ 3.000 · suplemento do Excel (painel lateral)
 // - lê as abas de cada local (coluna A = sequencial, C = foro) a partir do último amarelo;
-// - manda para a extensão AUTOMASAJ (que consulta o SAJ);
+// - manda para a extensão AUTOSAJ (que consulta o SAJ);
 // - executa o que a extensão pedir: criar linhas, pintar o último de amarelo, escrever o nome na coluna F.
 
 const AMARELO = "#FFFF00";
@@ -10,6 +10,10 @@ const $ = (id) => document.getElementById(id);
 
 let extensao = false;
 let ocupado = false;
+let cancelado = false;     // clicou em Cancelar durante a leitura/envio
+let varrendo = false;      // a ferramenta está conferindo o SAJ agora
+function checarCancelado() { if (cancelado) throw new Error("Cancelado"); }
+function mostrarCancelar() { $("btnCancelar").hidden = !(ocupado || varrendo); }
 
 // ---------- ponte com a extensão (via content script da extensão nesta página) ----------
 let idPedido = 0;
@@ -18,13 +22,13 @@ function pedir(tipo, dados = {}, espera = 10000) {
   return new Promise((ok, falha) => {
     const id = ++idPedido;
     pendentes.set(id, { ok, falha });
-    window.postMessage({ automasaj: "pedido", id, tipo, dados }, "*");
+    window.postMessage({ autosaj: "pedido", id, tipo, dados }, "*");
     setTimeout(() => { if (pendentes.delete(id)) falha(new Error("A extensão não respondeu")); }, espera);
   });
 }
 window.addEventListener("message", (e) => {
   const d = e.data;
-  if (!d || d.automasaj !== "resposta") return;
+  if (!d || d.autosaj !== "resposta") return;
   const p = pendentes.get(d.id);
   if (!p) return;
   pendentes.delete(d.id);
@@ -48,6 +52,7 @@ async function lerPlanilha(aoLerAba) {
     await ctx.sync();
     const abas = [];
     for (const ws of planilhas.items) {
+      checarCancelado();
       const usado = ws.getUsedRangeOrNullObject(true);
       usado.load("rowIndex,rowCount");
       await ctx.sync();
@@ -58,6 +63,7 @@ async function lerPlanilha(aoLerAba) {
       let topo = ultimaUsada, ehLocal = null, ultima = null, amarelo = null, ano = null, c = null;
       const linhas = [];
       while (topo >= primeira && !amarelo && ehLocal !== false && ultimaUsada - topo < MAX_LINHAS_LIDAS) {
+        checarCancelado();
         const ini = Math.max(primeira, topo - BLOCO + 1);
         const r = ws.getRange(`A${ini}:F${topo}`);
         r.load("values");
@@ -91,29 +97,48 @@ async function lerPlanilha(aoLerAba) {
 async function enviarPlanilha() {
   $("textoPlanilha").textContent = "Lendo as abas…";
   const abas = await lerPlanilha((nome, n) => { $("textoPlanilha").textContent = `Lendo as abas… ${n} (${nome})`; });
+  checarCancelado();
   const r = await pedir("planilha", { abas }, 20000);
   const semAmarelo = abas.filter((a) => !a.ultimoAmarelo).map((a) => a.aba);
   $("textoPlanilha").textContent = `${abas.length} ${abas.length === 1 ? "local enviado" : "locais enviados"} para a ferramenta.` +
     (semAmarelo.length ? ` Sem amarelo (começa do fim): ${semAmarelo.join(", ")}.` : "");
-  registrar(`Enviei ${abas.length} ${abas.length === 1 ? "local" : "locais"} para o AUTOMASAJ`);
+  registrar(`Enviei ${abas.length} ${abas.length === 1 ? "local" : "locais"} para o AUTOSAJ`);
   return r;
 }
 
 async function acao(nome) {
   if (ocupado) return;
   ocupado = true;
+  cancelado = false;
+  mostrarCancelar();
   $("btnAbrir").disabled = $("btnAtualizar").disabled = true;
   try {
     await enviarPlanilha();
+    checarCancelado();
     await pedir("abrir", { acao: nome });
   } catch (e) {
-    $("textoPlanilha").textContent = `Não deu certo: ${e.message}`;
+    $("textoPlanilha").textContent = cancelado ? "Cancelado: nada foi enviado para a ferramenta." : `Não deu certo: ${e.message}`;
+    if (cancelado) registrar("Cancelei a leitura e o envio da planilha");
   } finally {
     ocupado = false;
+    mostrarCancelar();
     $("btnAbrir").disabled = $("btnAtualizar").disabled = !extensao;
   }
 }
 $("btnAbrir").addEventListener("click", () => acao("abrir"));
+$("btnAjuda").addEventListener("click", () => {
+  const abrir = $("ajuda").hidden;
+  $("ajuda").hidden = !abrir;
+  $("btnAjuda").setAttribute("aria-expanded", abrir);
+});
+$("btnCancelar").addEventListener("click", async () => {
+  cancelado = true;                       // para a leitura/envio, se estiver acontecendo
+  $("btnCancelar").disabled = true;
+  try {
+    if (varrendo) { await pedir("cancelar"); registrar("Pedi para a ferramenta parar a conferência no SAJ"); }
+  } catch { /* extensão ocupada */ }
+  setTimeout(() => { $("btnCancelar").disabled = false; atualizarEstado(); }, 1500);
+});
 $("btnAtualizar").addEventListener("click", () => acao("atualizar"));
 
 // ---------- executar o que a extensão pediu ----------
@@ -166,11 +191,18 @@ async function executarComandos() {
 async function atualizarEstado() {
   if (!extensao) return;
   try {
-    const { novos = {}, verificadoEm } = await pedir("estado");
-    const locais = Object.keys(novos);
-    $("francesinha").hidden = !locais.length;
-    $("textoNovos").textContent = locais.length
-      ? `Há números novos em: ${locais.join(", ")}.`
+    const { novos = {}, verificadoEm, locais = [], conferindo = false } = await pedir("estado");
+    varrendo = conferindo;
+    mostrarCancelar();
+    const el = $("locaisMarcados");
+    el.classList.toggle("vazio", !locais.length);
+    el.textContent = locais.length
+      ? `Vai conferir: ${locais.join(", ")}`
+      : "Nenhum local marcado na ferramenta. Marque os locais na Análise ou na Coleta do AUTOSAJ antes de Atualizar.";
+    const comNovos = Object.keys(novos);
+    $("francesinha").hidden = !comNovos.length;
+    $("textoNovos").textContent = comNovos.length
+      ? `Há números novos em: ${comNovos.join(", ")}.`
       : `Nenhum número novo${verificadoEm ? ` (conferido às ${new Date(verificadoEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })})` : ""}.`;
   } catch { /* extensão ocupada */ }
 }
@@ -189,7 +221,8 @@ Office.onReady(async () => {
   $("btnAbrir").disabled = $("btnAtualizar").disabled = !extensao;
   if (!extensao) return;
   atualizarEstado();
-  setInterval(atualizarEstado, 30000);
+  setInterval(atualizarEstado, 10000);
+  window.addEventListener("focus", atualizarEstado);
   setInterval(executarComandos, 4000);
   executarComandos();
 });
