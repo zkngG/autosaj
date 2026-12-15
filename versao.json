@@ -1,5 +1,5 @@
 {
-  "versao": "3.2.1",
-  "novidades": "Data do protocolo corrigida (sempre a do PRIMEIRO protocolo, inclusive nos já coletados) e a versão instalada aparece no fim das telas.",
+  "versao": "3.3.0",
+  "novidades": "Data do primeiro protocolo corrigida, versão no fim das telas e preparação para a Chrome Web Store.",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AUTOSAJ 3.000 · Política de privacidade</title>
+  <link rel="icon" href="icone-32.png" type="image/png">
+  <style>
+    body { margin: 0; background: #f3f4f6; color: #1b1d20; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 40px 24px 64px; }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+    header img { width: 48px; height: 48px; border-radius: 12px; }
+    h1 { font-size: 26px; margin: 0; line-height: 1.2; }
+    h2 { font-size: 18px; margin: 32px 0 8px; }
+    p, li { color: #33373c; }
+    ul { padding-left: 22px; }
+    .data { color: #5e646b; font-size: 14px; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="logo-app.png" alt="">
+      <div>
+        <h1>AUTOSAJ 3.000 · Política de privacidade</h1>
+        <p class="data">Atualizada em 15/12/2026</p>
+      </div>
+    </header>
+
+    <p>O AUTOSAJ 3.000 é uma extensão de navegador, acompanhada de um suplemento do Excel. Ela confere números de processo no e-SAJ do Tribunal de Justiça de São Paulo (esaj.tjsp.jus.br) e organiza os Autos de Prisão em Flagrante encontrados.</p>
+
+    <h2>O que a extensão lê</h2>
+    <ul>
+      <li>Os números de processo da planilha que o próprio usuário escolhe, ou que ele cola na tela.</li>
+      <li>As páginas de consulta processual do e-SAJ desses números, usando a sessão do próprio usuário. Dessas páginas ela lê dados processuais: classe, assunto, partes, datas, vara, juiz e movimentações.</li>
+      <li>Se o usuário está logado no e-SAJ e o nome de usuário exibido pelo próprio e-SAJ. Isso serve só para mostrar "Logado" na tela.</li>
+    </ul>
+
+    <h2>O que a extensão não faz</h2>
+    <ul>
+      <li>Não vê nem guarda senhas ou certificados. O login é feito pelo usuário, direto no site do e-SAJ.</li>
+      <li>Não envia nenhum dado para o desenvolvedor nem para servidores do AUTOSAJ. Esses servidores não existem.</li>
+      <li>Não vende, não compartilha e não usa os dados para publicidade ou qualquer finalidade alheia à ferramenta.</li>
+      <li>Não lê outros sites. Ela só age no e-SAJ e no painel do suplemento (zkngg.github.io/autosaj).</li>
+    </ul>
+
+    <h2>Onde os dados ficam</h2>
+    <ul>
+      <li>No próprio navegador do usuário (armazenamento local da extensão).</li>
+      <li>Na planilha do Excel do próprio usuário, quando ele abre o painel do AUTOSAJ no Excel. Lá a extensão marca linhas, escreve nomes na coluna F e guarda, numa aba escondida chamada "AUTOSAJ", os processos encontrados e as marcações (lixeira, chamados e anotações), para que apareçam nos outros computadores do usuário. A planilha fica na conta Microsoft do usuário, sob o controle dele.</li>
+      <li>No arquivo de backup, se o usuário escolher salvar um.</li>
+    </ul>
+
+    <h2>Como apagar</h2>
+    <p>Desinstalar a extensão apaga os dados guardados no navegador. Os dados na planilha podem ser apagados pelo usuário a qualquer momento, removendo a aba "AUTOSAJ" e as marcações.</p>
+
+    <h2>Contato</h2>
+    <p>Dúvidas sobre esta política: abra uma "issue" no repositório <a href="https://github.com/zkngG/autosaj">github.com/zkngG/autosaj</a>.</p>
+  </main>
+</body>
+</html>
