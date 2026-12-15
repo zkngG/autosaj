@@ -39,6 +39,7 @@ h2 { margin: 0 0 6px; font-size: 15.5px; }
 .locais-marcados { margin: 0 0 10px; padding: 8px 10px; border-radius: var(--raio); background: var(--acento-claro); color: var(--acento-forte); font-size: 13px; font-weight: 600; }
 .locais-marcados.vazio { background: #fbefdc; color: #8a4d05; }
 .locais-marcados:empty { display: none; }
+#textoSync.erro { color: #b42318; }
 .btn-ajuda {
   margin-left: auto; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #7fd6c4; background: transparent;
   color: #7fd6c4; font: 800 16px var(--fonte); cursor: pointer; flex: none; transition: background-color .15s, color .15s;

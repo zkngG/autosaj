@@ -1,7 +1,8 @@
 // AUTOSAJ 3.000 · suplemento do Excel (painel lateral)
 // - lê as abas de cada local (coluna A = sequencial, C = foro) a partir do último amarelo;
 // - manda para a extensão AUTOSAJ (que consulta o SAJ);
-// - executa o que a extensão pedir: criar linhas, pintar o último de amarelo, escrever o nome na coluna F.
+// - executa o que a extensão pedir: criar linhas, pintar o último de amarelo, escrever o nome na coluna F;
+// - sincroniza os APFs, a lixeira, os chamados e as anotações entre computadores, numa aba escondida da planilha.
 
 const AMARELO = "#FFFF00";
 const BLOCO = 1500;           // linhas lidas por vez, de baixo para cima
@@ -66,6 +67,7 @@ async function lerLocais() {
     await ctx.sync();
     const locais = [];
     for (const [aba, r] of fins) {
+      if (aba === ABA_SYNC) continue;
       const linha = [...r.values].reverse().find(([a, , cc]) => Number.isInteger(Number(a)) && Number(a) > 0 && ehCodigoForo(cc));
       if (linha) locais.push({ aba, ano: Number(linha[1]), c: Number(linha[2]) });
     }
@@ -82,7 +84,7 @@ async function lerPlanilha(nomes, aoLerAba) {
     await ctx.sync();
     const abas = [];
     for (const ws of planilhas.items) {
-      if (!quero.has(ws.name)) continue;
+      if (!quero.has(ws.name) || ws.name === ABA_SYNC) continue;
       checarCancelado();
       const usado = ws.getUsedRangeOrNullObject(true);
       usado.load("rowIndex,rowCount");
@@ -191,6 +193,12 @@ $("btnCancelar").addEventListener("click", async () => {
   setTimeout(() => { $("btnCancelar").disabled = false; atualizarEstado(); }, 1500);
 });
 $("btnAtualizar").addEventListener("click", atualizar);
+$("btnSync").addEventListener("click", async () => {
+  $("btnSync").disabled = true;
+  $("textoSync").textContent = "Sincronizando…";
+  await sincronizar();
+  $("btnSync").disabled = false;
+});
 
 // ---------- executar o que a extensão pediu ----------
 async function executarComandos() {
@@ -241,6 +249,88 @@ async function executarComandos() {
   }
 }
 
+// ---------- sincronizar entre computadores ----------
+// Aba escondida "AUTOSAJ" na própria planilha (que já fica no OneDrive): uma linha por processo.
+// Em cada processo vale a mudança mais recente (coluna "Quando"); APF que só existe na planilha entra na ferramenta.
+const ABA_SYNC = "AUTOSAJ";
+const CAB_SYNC = ["Número", "Situação", "Anotação", "Quando", "Dados (não mexer)"];
+const ROTULO_E = { L: "Lixeira", C: "Chamado", "": "A fazer" };
+const E_DO_ROTULO = { Lixeira: "L", Chamado: "C" };
+const LOTE_SYNC = 400;
+let sincronizando = false;
+
+async function sincronizar() {
+  if (!extensao || ocupado || sincronizando) return;
+  sincronizando = true;
+  try {
+    const { itens: local = {} } = await pedir("sync-ler", {}, 30000);
+    let paraExtensao = {}, total = 0;
+    await Excel.run(async (ctx) => {
+      let ws = ctx.workbook.worksheets.getItemOrNullObject(ABA_SYNC);
+      await ctx.sync();
+      const planilha = {};
+      let linhasAntes = 0;
+      if (ws.isNullObject) {
+        ws = ctx.workbook.worksheets.add(ABA_SYNC);
+        ws.visibility = Excel.SheetVisibility.veryHidden;
+        await ctx.sync();
+      } else {
+        const u = ws.getUsedRangeOrNullObject(true);
+        u.load("values,rowCount");
+        await ctx.sync();
+        if (!u.isNullObject) {
+          linhasAntes = u.rowCount;
+          for (const [num, e, n, t, d] of u.values.slice(1)) {
+            if (!num) continue;
+            let r = null;
+            try { r = d ? JSON.parse(d) : null; } catch { /* célula estragada: ignora os dados */ }
+            planilha[String(num)] = { e: E_DO_ROTULO[e] || "", n: String(n ?? ""), t: Number(t) || 0, r };
+          }
+        }
+      }
+      // junta: a marcação mais recente vence; os dados do APF vêm de quem tiver
+      const final = {};
+      for (const num of new Set([...Object.keys(local), ...Object.keys(planilha)])) {
+        const a = local[num], b = planilha[num];
+        const m = !a ? b : !b ? a : b.t > a.t ? b : a;
+        final[num] = { e: m.e, n: m.n, t: m.t, r: a?.r || b?.r || null };
+        if (b && (!a || b.t > a.t || (b.r && !a.r))) paraExtensao[num] = final[num];
+      }
+      const linhas = Object.keys(final).sort().map((num) => {
+        const x = final[num];
+        return [num, ROTULO_E[x.e] || "A fazer", x.n, x.t, x.r ? JSON.stringify(x.r) : ""];
+      });
+      total = linhas.length;
+      // só reescreve se a planilha estiver diferente do resultado
+      const igual = linhasAntes - 1 === linhas.length && linhas.every(([num, e, n, t, d]) => {
+        const p = planilha[num];
+        return p && ROTULO_E[p.e] === e && p.n === n && p.t === t && (p.r ? JSON.stringify(p.r) : "") === d;
+      });
+      if (igual) return;
+      ws.getRange("A:E").clear();
+      const tudo = [CAB_SYNC, ...linhas];
+      for (let i = 0; i < tudo.length; i += LOTE_SYNC) {
+        const parte = tudo.slice(i, i + LOTE_SYNC);
+        const r = ws.getRange(`A${i + 1}:E${i + parte.length}`);
+        r.numberFormat = parte.map(() => ["@", "@", "@", "0", "@"]); // texto: anotação começando com "=" não vira fórmula
+        r.values = parte;
+        await ctx.sync();
+      }
+    });
+    const n = Object.keys(paraExtensao).length;
+    if (n) {
+      const resp = await pedir("sync-aplicar", { itens: paraExtensao }, 30000);
+      if (resp?.novosApf) registrar(`Recebi ${resp.novosApf} ${resp.novosApf === 1 ? "APF" : "APFs"} de outro computador`);
+      if (resp?.marcasMudadas) registrar(`Recebi ${resp.marcasMudadas} ${resp.marcasMudadas === 1 ? "marcação" : "marcações"} (lixeira, chamados, anotações) de outro computador`);
+    }
+    $("textoSync").textContent = `Sincronizado às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${total} ${total === 1 ? "processo" : "processos"} na planilha.`;
+    $("textoSync").classList.remove("erro");
+  } catch (e) {
+    $("textoSync").textContent = `Não consegui sincronizar agora: ${e.message}. Tento de novo em 1 minuto.`;
+    $("textoSync").classList.add("erro");
+  } finally { sincronizando = false; }
+}
+
 // ---------- francesinha de números novos ----------
 async function atualizarEstado() {
   if (!extensao) return;
@@ -277,7 +367,7 @@ function aoConectar(versao) {
   $("conexao").textContent = `Conectado à extensão${versao ? ` (v${versao})` : ""}`;
   $("conexao").classList.add("ok");
   $("semExtensao").hidden = true;
-  $("btnAbrir").disabled = $("btnAtualizar").disabled = false;
+  $("btnAbrir").disabled = $("btnAtualizar").disabled = $("btnSync").disabled = false;
   if (iniciado) return;
   iniciado = true;
   atualizarEstado();
@@ -285,6 +375,9 @@ function aoConectar(versao) {
   window.addEventListener("focus", atualizarEstado);
   setInterval(executarComandos, 4000);
   executarComandos();
+  setTimeout(sincronizar, 1500);
+  setInterval(sincronizar, 60000);
+  window.addEventListener("focus", () => setTimeout(sincronizar, 500));
 }
 
 // Procura a extensão algumas vezes antes de desistir
