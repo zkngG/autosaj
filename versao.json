@@ -1,5 +1,5 @@
 {
-  "versao": "3.3.1",
-  "novidades": "A coleta não para mais quando você vai para a Análise: cada tela abre na sua própria aba.",
+  "versao": "3.4.0",
+  "novidades": "Nova coluna Telefone na Análise: busca automática nos autos (pasta digital) dos telefones do indiciado/preso e contatos, além de botão para buscar nos APFs antigos.",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }
