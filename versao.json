@@ -1,5 +1,5 @@
 {
-  "versao": "3.3.0",
-  "novidades": "Data do primeiro protocolo corrigida, versão no fim das telas e preparação para a Chrome Web Store.",
+  "versao": "3.3.1",
+  "novidades": "A coleta não para mais quando você vai para a Análise: cada tela abre na sua própria aba.",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }
