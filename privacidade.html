@@ -23,7 +23,7 @@
       <img src="logo-app.png" alt="">
       <div>
         <h1>AUTOSAJ 3.000 · Política de privacidade</h1>
-        <p class="data">Atualizada em 15/12/2026</p>
+        <p class="data">Atualizada em 17/12/2026</p>
       </div>
     </header>
 
@@ -34,7 +34,16 @@
       <li>Os números de processo da planilha que o próprio usuário escolhe, ou que ele cola na tela.</li>
       <li>As páginas de consulta processual do e-SAJ desses números, usando a sessão do próprio usuário. Dessas páginas ela lê dados processuais: classe, assunto, partes, datas, vara, juiz e movimentações.</li>
       <li>Se o usuário está logado no e-SAJ e o nome de usuário exibido pelo próprio e-SAJ. Isso serve só para mostrar "Logado" na tela.</li>
+      <li>Nos Autos de Prisão em Flagrante, e só quando o usuário está logado: a lista de documentos da pasta digital (autos digitais) e o texto dos primeiros documentos em PDF, até 6 documentos e 10 páginas de cada um. A extensão só abre o que o e-SAJ já permite ao usuário abrir com o próprio login. Ela não contorna sigilo nem restrição de acesso.</li>
     </ul>
+
+    <h2>Telefones</h2>
+    <p>Do texto dos autos, a extensão separa os números de telefone do indiciado ou preso e dos contatos citados na qualificação dele. Telefones de delegacias, policiais e vítimas são descartados. O texto dos documentos é lido na memória do navegador e não é guardado. Ficam guardados apenas:</p>
+    <ul>
+      <li>os números de telefone encontrados, com a indicação de quem é cada um e de que documento veio;</li>
+      <li>a data da busca e o resultado (por exemplo, "nenhum telefone encontrado").</li>
+    </ul>
+    <p>A busca é feita automaticamente durante a coleta. Para processos antigos, ela só acontece quando o usuário clica em "Buscar telefones nos autos". Esses telefones são dados pessoais tirados de processos judiciais. Cabe ao usuário usá-los só para finalidades legítimas da sua atividade profissional, respeitando a Lei Geral de Proteção de Dados (Lei 13.709/2018) e as regras da sua profissão.</p>
 
     <h2>O que a extensão não faz</h2>
     <ul>
@@ -47,12 +56,12 @@
     <h2>Onde os dados ficam</h2>
     <ul>
       <li>No próprio navegador do usuário (armazenamento local da extensão).</li>
-      <li>Na planilha do Excel do próprio usuário, quando ele abre o painel do AUTOSAJ no Excel. Lá a extensão marca linhas, escreve nomes na coluna F e guarda, numa aba escondida chamada "AUTOSAJ", os processos encontrados e as marcações (lixeira, chamados e anotações), para que apareçam nos outros computadores do usuário. A planilha fica na conta Microsoft do usuário, sob o controle dele.</li>
-      <li>No arquivo de backup, se o usuário escolher salvar um.</li>
+      <li>Na planilha do Excel do próprio usuário, quando ele abre o painel do AUTOSAJ no Excel. Lá a extensão marca linhas, escreve nomes na coluna F e guarda, numa aba escondida chamada "AUTOSAJ", os processos encontrados (incluindo os telefones achados nos autos) e as marcações (lixeira, chamados e anotações), para que apareçam nos outros computadores do usuário. A planilha fica na conta Microsoft do usuário, sob o controle dele.</li>
+      <li>No arquivo de backup, se o usuário escolher salvar um, e na planilha de exportação, se ele exportar a lista.</li>
     </ul>
 
     <h2>Como apagar</h2>
-    <p>Desinstalar a extensão apaga os dados guardados no navegador. Os dados na planilha podem ser apagados pelo usuário a qualquer momento, removendo a aba "AUTOSAJ" e as marcações.</p>
+    <p>Desinstalar a extensão apaga os dados guardados no navegador. Os dados na planilha podem ser apagados pelo usuário a qualquer momento, removendo a aba "AUTOSAJ" e as marcações. Os arquivos de backup e de exportação ficam no computador do usuário e são apagados por ele.</p>
 
     <h2>Contato</h2>
     <p>Dúvidas sobre esta política: abra uma "issue" no repositório <a href="https://github.com/zkngG/autosaj">github.com/zkngG/autosaj</a>.</p>
