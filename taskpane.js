@@ -1,7 +1,7 @@
 // AUTOSAJ 3.000 · suplemento do Excel (painel lateral)
 // - lê as abas de cada local (coluna A = sequencial, C = foro) a partir do último amarelo;
 // - manda para a extensão AUTOSAJ (que consulta o SAJ);
-// - executa o que a extensão pedir: criar linhas, pintar o último de amarelo, escrever o nome na coluna F;
+// - executa o que a extensão pedir: criar linhas, pintar o último de amarelo, escrever o nome na coluna F e o telefone na G;
 // - sincroniza os APFs, a lixeira, os chamados e as anotações entre computadores, numa aba escondida da planilha.
 
 const AMARELO = "#FFFF00";
@@ -235,6 +235,16 @@ async function executarComandos() {
           if (String(f.values[0][0] ?? "").trim() === "") {
             f.values = [[cmd.nome]];
             registrar(`${cmd.aba}: escrevi "${cmd.nome}" na linha ${cmd.linha}`);
+          }
+        } else if (cmd.tipo === "telefone") {
+          // Telefones achados nos autos vão para a coluna G, só se ela estiver vazia
+          const g = ws.getRange(`G${cmd.linha}`);
+          g.load("values");
+          await ctx.sync();
+          if (String(g.values[0][0] ?? "").trim() === "") {
+            g.numberFormat = [["@"]];
+            g.values = [[cmd.telefone]];
+            registrar(`${cmd.aba}: escrevi o telefone na linha ${cmd.linha}`);
           }
         }
         await ctx.sync();

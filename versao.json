@@ -1,5 +1,5 @@
 {
-  "versao": "3.4.0",
-  "novidades": "Nova coluna Telefone na Análise: busca automática nos autos (pasta digital) dos telefones do indiciado/preso e contatos, além de botão para buscar nos APFs antigos.",
+  "versao": "3.4.1",
+  "novidades": "Telefones achados nos autos também vão para a coluna G da planilha. Novo botão \"Copiar diagnóstico\" na Análise, para ajustar a leitura da pasta digital.",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }
