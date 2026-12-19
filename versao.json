@@ -1,5 +1,5 @@
 {
-  "versao": "3.4.2",
-  "novidades": "Telefones: agora a extensão abre a pasta digital de verdade e lê primeiro a Petição (outras) e o boletim de ocorrência. Com alvará de soltura ou advogado, aparece o aviso no lugar do telefone.",
+  "versao": "3.4.3",
+  "novidades": "Telefones: corrigida a leitura da lista de documentos da pasta digital (não pede mais login à toa). Defensoria não conta mais como advogado: o telefone é buscado.",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }
