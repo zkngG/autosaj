@@ -1,5 +1,5 @@
 {
-  "versao": "3.4.1",
-  "novidades": "Telefones achados nos autos também vão para a coluna G da planilha. Novo botão \"Copiar diagnóstico\" na Análise, para ajustar a leitura da pasta digital.",
+  "versao": "3.4.2",
+  "novidades": "Telefones: agora a extensão abre a pasta digital de verdade e lê primeiro a Petição (outras) e o boletim de ocorrência. Com alvará de soltura ou advogado, aparece o aviso no lugar do telefone.",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }

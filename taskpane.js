@@ -241,7 +241,10 @@ async function executarComandos() {
           const g = ws.getRange(`G${cmd.linha}`);
           g.load("values");
           await ctx.sync();
-          if (String(g.values[0][0] ?? "").trim() === "") {
+          const atual = String(g.values[0][0] ?? "").trim();
+          // Alvará/advogado substitui um telefone já escrito, mas nunca apaga outra coisa
+          const soTelefone = /^[\d\s()+.,-]+$/.test(atual);
+          if (atual === "" || (cmd.substituir && soTelefone)) {
             g.numberFormat = [["@"]];
             g.values = [[cmd.telefone]];
             registrar(`${cmd.aba}: escrevi o telefone na linha ${cmd.linha}`);
