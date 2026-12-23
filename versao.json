@@ -1,5 +1,5 @@
 {
-  "versao": "3.4.3",
-  "novidades": "Telefones: corrigida a leitura da lista de documentos da pasta digital (não pede mais login à toa). Defensoria não conta mais como advogado: o telefone é buscado.",
+  "versao": "3.4.4",
+  "novidades": "Telefones: agora só abre os autos dos processos de hoje (dá para escolher o período na Coleta e na Análise). Se o SAJ avisar que acabou o limite diário de autos, a ferramenta para de abrir autos até o dia seguinte.",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }
