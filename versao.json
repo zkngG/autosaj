@@ -1,5 +1,5 @@
 {
-  "versao": "3.4.4",
-  "novidades": "Telefones: agora só abre os autos dos processos de hoje (dá para escolher o período na Coleta e na Análise). Se o SAJ avisar que acabou o limite diário de autos, a ferramenta para de abrir autos até o dia seguinte.",
+  "versao": "3.4.5",
+  "novidades": "Corrigido o aviso falso de \"acabou o limite de hoje para abrir autos\": agora só aparece quando o SAJ bloqueia de verdade. Se aparecer sem bloqueio, tem um botão \"Liberar\".",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }
