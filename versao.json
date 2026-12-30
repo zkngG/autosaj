@@ -1,5 +1,5 @@
 {
-  "versao": "3.4.5",
-  "novidades": "Corrigido o aviso falso de \"acabou o limite de hoje para abrir autos\": agora só aparece quando o SAJ bloqueia de verdade. Se aparecer sem bloqueio, tem um botão \"Liberar\".",
+  "versao": "3.4.6",
+  "novidades": "Telefones: agora lê todas as petições, boletins de ocorrência e interrogatórios, com todas as páginas. Com mais de um acusado, cada número mostra de quem é. O aviso de alvará/advogado aparece na própria linha.",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }

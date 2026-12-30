@@ -243,7 +243,8 @@ async function executarComandos() {
           await ctx.sync();
           const atual = String(g.values[0][0] ?? "").trim();
           // Alvará/advogado substitui um telefone já escrito, mas nunca apaga outra coisa
-          const soTelefone = /^[\d\s()+.,-]+$/.test(atual);
+          // Só telefones, com ou sem o dono na frente ("Paulo Cesar: (13) 99810-4495, ...")
+          const soTelefone = atual.split(",").every((p) => /^(?:[A-ZÀ-Ý][a-zà-ÿ]+(?: [A-ZÀ-Ý][a-zà-ÿ]+)?(?: \([a-zà-ÿ ]+\))?:\s*)?[\d\s()+.-]+$/.test(p.trim()));
           // Os próprios avisos do AUTOSAJ (ex.: "Defensoria", que a 3.4.2 escrevia por engano) podem ser trocados
           const avisoNosso = /^(?:alvar[áa] de soltura|advogado|defensoria)(?:\s*·\s*(?:alvar[áa] de soltura|advogado|defensoria))*$/i.test(atual);
           if (atual === "" || avisoNosso || (cmd.substituir && soTelefone)) {
