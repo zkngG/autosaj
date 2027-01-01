@@ -1,5 +1,5 @@
 {
-  "versao": "3.4.6",
-  "novidades": "Telefones: agora lê todas as petições, boletins de ocorrência e interrogatórios, com todas as páginas. Com mais de um acusado, cada número mostra de quem é. O aviso de alvará/advogado aparece na própria linha.",
+  "versao": "3.4.7",
+  "novidades": "Virada de ano: quando os números do ano acabam, a ferramenta começa o ano novo sozinha em 1500001 (ou usa as linhas do ano novo já digitadas na planilha). Sem erro ao atualizar a extensão com o Excel aberto.",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }

@@ -112,10 +112,12 @@ async function lerPlanilha(nomes, aoLerAba) {
             ano = Number(b); c = Number(cc);
           }
           const linha = ini + i;
-          if (!ultima) ultima = { linha, seq };
+          // Cada linha leva o próprio ano: na virada, o amarelo é do ano velho e as últimas linhas do novo
+          const anoLinha = Number(b) || ano;
+          if (!ultima) ultima = { linha, seq, ano: anoLinha };
           const pintada = props.value[i].some((x) => ehAmarelo(x?.format?.fill?.color));
-          if (pintada) { amarelo = { linha, seq }; break; }
-          linhas.push({ linha, seq, temNome: String(f ?? "").trim() !== "" });
+          if (pintada) { amarelo = { linha, seq, ano: anoLinha }; break; }
+          linhas.push({ linha, seq, ano: anoLinha, temNome: String(f ?? "").trim() !== "" });
         }
         topo = ini - 1;
       }
@@ -221,6 +223,17 @@ async function executarComandos() {
             ws.getRange(`B${cmd.de + 1}:E${cmd.ate}`).copyFrom(ws.getRange(`B${cmd.de}:E${cmd.de}`), Excel.RangeCopyType.formulas);
             ws.getRange(`A${cmd.de + 1}:A${cmd.ate}`).values = Array.from({ length: n }, (_, i) => [cmd.seqDe + 1 + i]);
             registrar(`${cmd.aba}: criei ${n} ${n === 1 ? "linha" : "linhas"} (até a ${cmd.ate})`);
+          }
+        } else if (cmd.tipo === "novoAno") {
+          // Começo do ano novo: linha em branco e, embaixo, o primeiro número do ano (A = 1500001, B = ano, C = foro).
+          // As fórmulas de D e E vêm da última linha do ano velho. Só escreve se a linha estiver vazia.
+          const alvo = ws.getRange(`A${cmd.linha}:C${cmd.linha}`);
+          alvo.load("values");
+          await ctx.sync();
+          if (alvo.values[0].every((v) => String(v ?? "").trim() === "")) {
+            alvo.values = [[cmd.seq, cmd.ano, cmd.c]];
+            ws.getRange(`D${cmd.linha}:E${cmd.linha}`).copyFrom(ws.getRange(`D${cmd.modelo}:E${cmd.modelo}`), Excel.RangeCopyType.formulas);
+            registrar(`${cmd.aba}: comecei ${cmd.ano} na linha ${cmd.linha} (${cmd.seq})`);
           }
         } else if (cmd.tipo === "amarelo") {
           ws.getRange(`A${cmd.linha}:F${cmd.linha}`).format.fill.color = AMARELO;
