@@ -48,6 +48,8 @@ function registrar(texto) {
 // ---------- leitura da planilha ----------
 // O Excel pode devolver a cor como código ("#FFFF00", "FFFF00") ou pelo nome ("yellow")
 const ehAmarelo = (cor) => ["#FFFF00", "FFFF00", "YELLOW"].includes(String(cor || "").trim().toUpperCase());
+const VERMELHO_FRACO = "#F4CCCC"; // linha em que a consulta ao SAJ falhou
+const ehVermelho = (cor) => String(cor || "").trim().toUpperCase().replace(/^#?/, "#") === VERMELHO_FRACO;
 const ehCodigoForo = (cc) => /^826\d{4}$/.test(String(cc).trim()); // coluna C = 8 26 OOOO (Justiça Estadual de SP)
 
 // Só os nomes das abas de local (rápido: olha 8 linhas do fim de cada aba)
@@ -235,6 +237,20 @@ async function executarComandos() {
             ws.getRange(`D${cmd.linha}:E${cmd.linha}`).copyFrom(ws.getRange(`D${cmd.modelo}:E${cmd.modelo}`), Excel.RangeCopyType.formulas);
             registrar(`${cmd.aba}: comecei ${cmd.ano} na linha ${cmd.linha} (${cmd.seq})`);
           }
+        } else if (cmd.tipo === "pintar") {
+          // amarelo: cada número que existe · vermelho: o SAJ falhou nesse número
+          // tirarVermelho: o número foi conferido de novo e não existe; só limpa se a linha estiver no nosso vermelho
+          const linhas = [...new Set(cmd.linhas || [])].filter((l) => Number(l) > 0);
+          if (cmd.cor === "tirarVermelho") {
+            const faixas = linhas.map((l) => ws.getRange(`A${l}`));
+            faixas.forEach((r) => r.format.fill.load("color"));
+            await ctx.sync();
+            linhas.forEach((l, k) => { if (ehVermelho(faixas[k].format.fill.color)) ws.getRange(`A${l}:F${l}`).format.fill.clear(); });
+          } else {
+            const cor = cmd.cor === "vermelho" ? VERMELHO_FRACO : AMARELO;
+            for (const l of linhas) ws.getRange(`A${l}:F${l}`).format.fill.color = cor;
+            if (cmd.cor === "vermelho") registrar(`${cmd.aba}: o SAJ falhou na linha ${linhas.join(", ")} (ficou vermelha; confere de novo no próximo Atualizar)`);
+          }
         } else if (cmd.tipo === "amarelo") {
           ws.getRange(`A${cmd.linha}:F${cmd.linha}`).format.fill.color = AMARELO;
           registrar(`${cmd.aba}: pintei a linha ${cmd.linha} de amarelo (último: ${cmd.numero})`);
@@ -288,6 +304,12 @@ const E_DO_ROTULO = { Lixeira: "L", Chamado: "C" };
 const LOTE_SYNC = 400;
 let sincronizando = false;
 
+// Número de um ano anterior ao atual (ex.: 1533093-64.2026.8.26.0228 em 2027)
+const anoVelho = (num) => {
+  const m = /^\d{7}-\d{2}\.(\d{4})\./.exec(String(num || ""));
+  return !!m && Number(m[1]) < new Date().getFullYear();
+};
+
 async function sincronizar() {
   if (!extensao || ocupado || sincronizando) return;
   sincronizando = true;
@@ -320,6 +342,7 @@ async function sincronizar() {
       // junta: a marcação mais recente vence; os dados do APF vêm de quem tiver
       const final = {};
       for (const num of new Set([...Object.keys(local), ...Object.keys(planilha)])) {
+        if (anoVelho(num)) continue; // reset do ano novo: números de anos anteriores saem desta aba
         const a = local[num], b = planilha[num];
         const m = !a ? b : !b ? a : b.t > a.t ? b : a;
         final[num] = { e: m.e, n: m.n, t: m.t, r: a?.r || b?.r || null };

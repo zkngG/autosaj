@@ -1,5 +1,5 @@
 {
-  "versao": "3.4.7",
-  "novidades": "Virada de ano: quando os números do ano acabam, a ferramenta começa o ano novo sozinha em 1500001 (ou usa as linhas do ano novo já digitadas na planilha). Sem erro ao atualizar a extensão com o Excel aberto.",
+  "versao": "3.4.8",
+  "novidades": "Ano novo: tudo de 2026 sai da ferramenta e da aba escondida da planilha. Cores na planilha: cada número que existe fica amarelo e a linha em que o SAJ falhou fica vermelha (confere de novo no próximo Atualizar).",
   "zip": "https://zkngg.github.io/autosaj/AUTOSAJ-3.000.zip"
 }
